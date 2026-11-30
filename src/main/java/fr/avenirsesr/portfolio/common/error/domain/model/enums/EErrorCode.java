@@ -91,7 +91,7 @@ public enum EErrorCode {
   FILE_STORAGE_ERROR("File storage operation failed", HttpStatus.INTERNAL_SERVER_ERROR),
   CONFIGURATION_ERROR("Configuration error", HttpStatus.INTERNAL_SERVER_ERROR),
   KIT_DOWNLOAD_MEDIA_FAILED("Failed to download kit media", HttpStatus.INTERNAL_SERVER_ERROR),
-
+  SECURITY_SERVICE_ERROR("Security service failed to process the request", HttpStatus.INTERNAL_SERVER_ERROR),
   //502 BAD_GATEWAY
   ADMIN_ROLE_GRANT_FAILED("Failed to grant the administrator role", HttpStatus.BAD_GATEWAY),
 
