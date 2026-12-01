@@ -1,8 +1,6 @@
 package fr.avenirsesr.portfolio.common.statistic.domain.model.enums;
 
-/**
- * Usage events collected for the COFOLIO indicators.
- */
+/** Usage events collected for the COFOLIO indicators. */
 public enum EStatisticEventType {
   USER_LOGGED_IN,
   ACTIVITY_CREATED,
