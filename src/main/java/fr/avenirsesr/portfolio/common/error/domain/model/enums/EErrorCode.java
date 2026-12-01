@@ -91,17 +91,16 @@ public enum EErrorCode {
   FILE_STORAGE_ERROR("File storage operation failed", HttpStatus.INTERNAL_SERVER_ERROR),
   CONFIGURATION_ERROR("Configuration error", HttpStatus.INTERNAL_SERVER_ERROR),
   KIT_DOWNLOAD_MEDIA_FAILED("Failed to download kit media", HttpStatus.INTERNAL_SERVER_ERROR),
-  SECURITY_SERVICE_ERROR(
-      "Security service failed to process the request", HttpStatus.INTERNAL_SERVER_ERROR),
-  // 502 BAD_GATEWAY
+  SECURITY_SERVICE_ERROR("Security service failed to process the request", HttpStatus.INTERNAL_SERVER_ERROR),
+  //502 BAD_GATEWAY
   ADMIN_ROLE_GRANT_FAILED("Failed to grant the administrator role", HttpStatus.BAD_GATEWAY),
 
   // 503 Service Unavailable
   DEPENDENCY_CHECK_TIMEOUT("Dependency check timeout", HttpStatus.SERVICE_UNAVAILABLE),
   DEPENDENCY_CHECK_FAILED("Dependency check failed", HttpStatus.SERVICE_UNAVAILABLE),
 
-  // 422 Unprocessable Content
-  INSTITUTION_NOT_PRIMARY("Institution is not primary", HttpStatus.UNPROCESSABLE_CONTENT),
+  //422 Unprocessable Content
+  INSTITUTION_NOT_PRIMARY("Institution is not primary", HttpStatus.UNPROCESSABLE_CONTENT ),
 
   // 400 Bad Request (default)
   WRONG_CLASS_TYPE("The class type should be different"),
