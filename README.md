@@ -15,6 +15,7 @@ src/main/java/fr/avenirsesr/portfolio/common/
 ├── openapi         OpenAPI documentation configuration.
 ├── security        Spring security config and models.
 ├── seeder          Seeding feature, based on Faker or csv.
+├── statistic       Usage events published to the statistics service.
 ├── temporal        Date, time, period, etc.
 ├── testutils       Utils classes for tests.
 ├── validation      Validation classes (mainly a placeholder at this step).
@@ -61,4 +62,37 @@ And add it as a dependency:
     <artifactId>avenirs-portfolio-common</artifactId>
     <version>1.0.0</version>
 </dependency>
+```
+
+## Statistic events
+
+A service publishes its usage events through the `StatisticEventPublisher` port:
+
+```java
+statisticEventPublisher.publish(
+    eppn,
+    StatisticEventPayload.of(
+        EStatisticEventType.ACTIVITY_CREATED,
+        EUserCategory.STAFF,
+        "ACTIVITY",
+        activity.getId(),
+        Map.of(StatisticEventMetadataKeys.INSTITUTION_ID, institutionId.toString())));
+```
+
+- The eppn is only used to compute the pseudonymized `actorId` (HMAC-SHA256 of the eppn trimmed
+  and in lower case) and is never sent.
+- The event is sent once the transaction is committed, asynchronously; a failure is only logged.
+- Disabled by default. To enable it:
+
+```properties
+avenirs.statistics.enabled=true
+avenirs.statistics.events.endpoint=http://localhost:10030/statistics/events
+avenirs.statistics.api-key=<api key of the statistics service>
+# Same secret in every emitting service, never changed once in production
+avenirs.statistics.actor-secret=<secret>
+# Optional
+avenirs.statistics.timeout=2s
+avenirs.statistics.executor.core-size=2
+avenirs.statistics.executor.max-size=4
+avenirs.statistics.executor.queue-capacity=500
 ```
