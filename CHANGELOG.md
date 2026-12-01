@@ -6,6 +6,29 @@ and [Conventional Commits](https://www.conventionalcommits.org/) standard.
 
 ---
 
+## [Unreleased]
+
+- **Statistic events**
+    - `EStatisticEventType` lists the collected usage events; the `statistic-event:record`,
+      `statistic-event:read` and `statistic-source:read` permissions are granted to
+      `ROLE_SUPER_ADMIN`.
+    - `StatisticEventPublisher` port: a service publishes a `StatisticEventPayload` with the eppn of
+      its actor. The eppn is only used to compute a pseudonymized `actorId` (HMAC-SHA256 of the eppn
+      trimmed and in lower case, with
+      `avenirs.statistics.actor-secret`) and is never sent.
+    - The event is sent to the statistics service once the transaction is committed (right away
+      outside of a transaction), on a dedicated bounded executor. A failure is only logged and never
+      reaches the business flow; nothing is sent when the transaction is rolled back.
+    - `StatisticEventMetadataKeys`: optional `institutionId` / `programId` metadata keys.
+    - `StatisticEventCreationRequest`: body of `POST /statistics/events`, shared by the statistics
+      service and its emitters.
+- **Update process**
+    - Disabled by default: without `avenirs.statistics.enabled=true`, a no-op publisher is used and
+      no property is needed. When enabled, declare `avenirs.statistics.events.endpoint`,
+      `avenirs.statistics.api-key` and `avenirs.statistics.actor-secret` (same secret in every
+      emitting service); optional: `avenirs.statistics.timeout` (2s),
+      `avenirs.statistics.executor.core-size` (2), `max-size` (4), `queue-capacity` (500).
+
 ## [v1.5.0] - 2026-11-17
 
 - **File registry**
