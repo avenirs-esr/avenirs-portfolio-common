@@ -21,7 +21,7 @@ import java.util.UUID;
 public record StatisticEventPayload(
     UUID eventId,
     EStatisticEventType eventType,
-    EUserCategory userCategory,
+    EUserCategory actorCategory,
     Instant occurredAt,
     String objectType,
     UUID objectId,
@@ -38,15 +38,15 @@ public record StatisticEventPayload(
 
   public static StatisticEventPayload of(
       EStatisticEventType eventType,
-      EUserCategory userCategory,
+      EUserCategory actorCategory,
       String objectType,
       UUID objectId,
       Map<String, Object> metadata) {
     return new StatisticEventPayload(
-        null, eventType, userCategory, null, objectType, objectId, metadata);
+        null, eventType, actorCategory, null, objectType, objectId, metadata);
   }
 
   public boolean isValid() {
-    return eventType != null && userCategory != null && metadata.size() <= MAX_METADATA_ENTRIES;
+    return eventType != null && actorCategory != null && metadata.size() <= MAX_METADATA_ENTRIES;
   }
 }

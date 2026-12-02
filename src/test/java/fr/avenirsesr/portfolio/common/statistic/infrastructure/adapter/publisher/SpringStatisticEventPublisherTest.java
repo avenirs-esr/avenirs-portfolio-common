@@ -68,7 +68,7 @@ class SpringStatisticEventPublisherTest {
       assertThat(request.toString()).doesNotContain(EPPN);
       assertThat(request.eventId()).isEqualTo(payload.eventId());
       assertThat(request.eventType()).isEqualTo(payload.eventType());
-      assertThat(request.userCategory()).isEqualTo(payload.userCategory());
+      assertThat(request.actorCategory()).isEqualTo(payload.actorCategory());
       assertThat(request.occurredAt()).isEqualTo(payload.occurredAt());
       assertThat(request.objectType()).isEqualTo(payload.objectType());
       assertThat(request.objectId()).isEqualTo(payload.objectId());
