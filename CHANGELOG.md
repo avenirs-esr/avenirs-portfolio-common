@@ -20,6 +20,10 @@ and [Conventional Commits](https://www.conventionalcommits.org/) standard.
       outside of a transaction), on a dedicated bounded executor. A failure is only logged and never
       reaches the business flow; nothing is sent when the transaction is rolled back.
     - `StatisticEventMetadataKeys`: optional `institutionId` / `programId` metadata keys.
+    - The scope of the actor (`StatisticScope`: its single institution and program) is resolved
+      from the back-office (`GET {avenirs.back-office.access.endpoint}/{eppn}/statistic-scope`) by
+      the sending thread and added to the metadata. Without back-office configuration, or when the
+      back-office fails, the event is sent without scope.
     - `StatisticEventCreationRequest`: body of `POST /statistics/events`, shared by the statistics
       service and its emitters.
 - **Update process**

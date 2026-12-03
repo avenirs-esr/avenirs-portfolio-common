@@ -33,7 +33,7 @@ public class SpringStatisticEventPublisher implements StatisticEventPublisher {
     try {
       applicationEventPublisher.publishEvent(
           new StatisticEventPublishedEvent(
-              StatisticEventCreationRequest.of(actorIdGenerator.generate(eppn), payload)));
+              eppn, StatisticEventCreationRequest.of(actorIdGenerator.generate(eppn), payload)));
     } catch (RuntimeException e) {
       log.warn("Statistic event [{}] not published: {}", payload.eventType(), e.getMessage());
     }

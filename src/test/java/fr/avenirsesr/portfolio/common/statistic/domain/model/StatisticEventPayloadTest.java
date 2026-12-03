@@ -45,7 +45,7 @@ class StatisticEventPayloadTest {
       BddLogger.when("The payload is created and the source map is modified");
       var payload =
           StatisticEventPayload.of(
-              EStatisticEventType.ACTIVITY_CREATED, EUserCategory.STAFF, null, null, metadata);
+              EStatisticEventType.ACTIVITY_PUBLISHED, EUserCategory.STAFF, null, null, metadata);
       metadata.put("other", "value");
 
       BddLogger.then("The payload keeps its own read-only copy");

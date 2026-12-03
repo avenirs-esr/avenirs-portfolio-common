@@ -6,6 +6,7 @@ import static org.assertj.core.api.Assertions.assertThatCode;
 import fr.avenirsesr.portfolio.common.data.domain.model.enums.EUserCategory;
 import fr.avenirsesr.portfolio.common.security.infrastructure.adapter.model.AvenirsSecurityHeaders;
 import fr.avenirsesr.portfolio.common.statistic.application.adapter.request.StatisticEventCreationRequest;
+import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticScope;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
 import fr.avenirsesr.portfolio.common.statistic.infrastructure.adapter.model.StatisticEventPublishedEvent;
 import fr.avenirsesr.portfolio.common.testutils.BddLogger;
@@ -40,6 +41,9 @@ import reactor.core.publisher.Mono;
 class StatisticEventHttpSenderTest {
   private static final String ENDPOINT = "http://statistics/statistics/events";
   private static final String API_KEY = "api-key";
+  private static final String EPPN = "jane.doe@univ.fr";
+  private static final UUID INSTITUTION_ID = UUID.randomUUID();
+  private static final UUID PROGRAM_ID = UUID.randomUUID();
   private static final Executor SAME_THREAD = Runnable::run;
 
   private final List<ClientRequest> sentRequests = new ArrayList<>();
@@ -69,6 +73,10 @@ class StatisticEventHttpSenderTest {
                   return response;
                 })
             .build(),
+        (eppn, category) ->
+            EPPN.equals(eppn) && category == EUserCategory.STUDENT
+                ? new StatisticScope(INSTITUTION_ID, PROGRAM_ID)
+                : StatisticScope.empty(),
         ENDPOINT,
         API_KEY,
         Duration.ofSeconds(1),
@@ -77,7 +85,7 @@ class StatisticEventHttpSenderTest {
 
   private static void receive(
       StatisticEventHttpSender sender, StatisticEventCreationRequest request) {
-    sender.onStatisticEventPublished(new StatisticEventPublishedEvent(request));
+    sender.onStatisticEventPublished(new StatisticEventPublishedEvent(EPPN, request));
   }
 
   private static String bodyOf(ClientRequest clientRequest) {
@@ -119,7 +127,8 @@ class StatisticEventHttpSenderTest {
       BddLogger.when("A published event is received");
       receive(sender, request);
 
-      BddLogger.then("The event is posted to the endpoint with the api key and the actor id");
+      BddLogger.then(
+          "The event is posted to the endpoint with the api key, the actor id and its scope");
       assertThat(sentRequests).hasSize(1);
       var sent = sentRequests.getFirst();
       assertThat(sent.method()).isEqualTo(HttpMethod.POST);
@@ -128,7 +137,11 @@ class StatisticEventHttpSenderTest {
       assertThat(bodyOf(sent))
           .contains(request.eventId().toString())
           .contains("\"actorId\":\"" + request.actorId() + "\"")
-          .contains("TRACE_CREATED");
+          .contains("TRACE_CREATED")
+          .contains("\"traceType\":\"FILE\"")
+          .contains("\"institutionId\":\"" + INSTITUTION_ID + "\"")
+          .contains("\"programId\":\"" + PROGRAM_ID + "\"")
+          .doesNotContain(EPPN);
     }
   }
 

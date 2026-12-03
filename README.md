@@ -72,7 +72,7 @@ A service publishes its usage events through the `StatisticEventPublisher` port:
 statisticEventPublisher.publish(
     eppn,
     StatisticEventPayload.of(
-        EStatisticEventType.ACTIVITY_CREATED,
+        EStatisticEventType.ACTIVITY_PUBLISHED,
         EUserCategory.STAFF,
         "ACTIVITY",
         activity.getId(),
