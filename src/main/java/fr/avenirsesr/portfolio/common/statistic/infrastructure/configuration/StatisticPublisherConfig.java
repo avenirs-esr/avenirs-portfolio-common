@@ -1,7 +1,10 @@
 package fr.avenirsesr.portfolio.common.statistic.infrastructure.configuration;
 
+import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticScope;
 import fr.avenirsesr.portfolio.common.statistic.domain.port.output.StatisticEventPublisher;
+import fr.avenirsesr.portfolio.common.statistic.domain.port.output.StatisticScopeResolver;
 import fr.avenirsesr.portfolio.common.statistic.domain.service.StatisticActorIdGenerator;
+import fr.avenirsesr.portfolio.common.statistic.infrastructure.adapter.client.BackOfficeStatisticScopeResolver;
 import fr.avenirsesr.portfolio.common.statistic.infrastructure.adapter.publisher.SpringStatisticEventPublisher;
 import fr.avenirsesr.portfolio.common.statistic.infrastructure.adapter.publisher.StatisticEventHttpSender;
 import java.time.Duration;
@@ -15,6 +18,8 @@ import org.springframework.web.reactive.function.client.WebClient;
 
 /**
  * Enables the sending of the statistic events when {@code avenirs.statistics.enabled=true}. The
+ * scope of the actor is resolved from the back-office when {@code
+ * avenirs.back-office.access.endpoint} and {@code avenirs.back-office.api-key} are configured. The
  * executor and the web client are private to the sender, so that the hosting service keeps its own
  * task executor and web client beans untouched.
  */
@@ -36,7 +41,20 @@ public class StatisticPublisherConfig {
   }
 
   @Bean
+  public StatisticScopeResolver statisticScopeResolver(
+      @Value("${avenirs.back-office.access.endpoint:}") String accessEndpoint,
+      @Value("${avenirs.back-office.api-key:}") String apiKey,
+      @Value("${avenirs.statistics.timeout:2s}") Duration timeout) {
+    if (accessEndpoint.isBlank() || apiKey.isBlank()) {
+      return (eppn, category) -> StatisticScope.empty();
+    }
+    return new BackOfficeStatisticScopeResolver(
+        WebClient.builder().build(), accessEndpoint, apiKey, timeout);
+  }
+
+  @Bean
   public StatisticEventHttpSender statisticEventHttpSender(
+      StatisticScopeResolver statisticScopeResolver,
       @Value("${avenirs.statistics.events.endpoint:}") String endpoint,
       @Value("${avenirs.statistics.api-key:}") String apiKey,
       @Value("${avenirs.statistics.timeout:2s}") Duration timeout,
@@ -55,6 +73,6 @@ public class StatisticPublisherConfig {
     executor.setQueueCapacity(queueCapacity);
     executor.initialize();
     return new StatisticEventHttpSender(
-        WebClient.builder().build(), endpoint, apiKey, timeout, executor);
+        WebClient.builder().build(), statisticScopeResolver, endpoint, apiKey, timeout, executor);
   }
 }

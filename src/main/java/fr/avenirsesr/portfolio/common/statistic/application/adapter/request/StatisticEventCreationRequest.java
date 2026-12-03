@@ -2,10 +2,12 @@ package fr.avenirsesr.portfolio.common.statistic.application.adapter.request;
 
 import fr.avenirsesr.portfolio.common.data.domain.model.enums.EUserCategory;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticEventPayload;
+import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticScope;
 import fr.avenirsesr.portfolio.common.statistic.domain.model.enums.EStatisticEventType;
 import fr.avenirsesr.portfolio.common.statistic.domain.service.StatisticActorIdGenerator;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
@@ -41,5 +43,20 @@ public record StatisticEventCreationRequest(
         payload.objectType(),
         payload.objectId(),
         payload.metadata());
+  }
+
+  public StatisticEventCreationRequest withScope(StatisticScope scope) {
+    Map<String, Object> scopedMetadata =
+        metadata == null ? new HashMap<>() : new HashMap<>(metadata);
+    scopedMetadata.putAll(scope.toMetadata());
+    return new StatisticEventCreationRequest(
+        eventId,
+        eventType,
+        actorId,
+        actorCategory,
+        occurredAt,
+        objectType,
+        objectId,
+        scopedMetadata);
   }
 }

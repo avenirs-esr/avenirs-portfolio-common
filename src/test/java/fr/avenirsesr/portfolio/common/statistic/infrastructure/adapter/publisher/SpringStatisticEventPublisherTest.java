@@ -42,7 +42,7 @@ class SpringStatisticEventPublisherTest {
 
   private static StatisticEventPayload validPayload() {
     return StatisticEventPayload.of(
-        EStatisticEventType.ACTIVITY_CREATED,
+        EStatisticEventType.ACTIVITY_PUBLISHED,
         EUserCategory.STAFF,
         "ACTIVITY",
         UUID.randomUUID(),
@@ -63,6 +63,7 @@ class SpringStatisticEventPublisherTest {
       BddLogger.then("The request carries the pseudonymized actor id and never the eppn");
       var captor = ArgumentCaptor.forClass(StatisticEventPublishedEvent.class);
       verify(applicationEventPublisher).publishEvent(captor.capture());
+      assertThat(captor.getValue().eppn()).isEqualTo(EPPN);
       var request = captor.getValue().request();
       assertThat(request.actorId()).isEqualTo(actorIdGenerator.generate(EPPN));
       assertThat(request.toString()).doesNotContain(EPPN);
