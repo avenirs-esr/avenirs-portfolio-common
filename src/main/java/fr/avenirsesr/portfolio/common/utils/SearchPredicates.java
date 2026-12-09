@@ -12,8 +12,8 @@ public final class SearchPredicates {
   private SearchPredicates() {}
 
   /**
-   * Builds a predicate that searches for all keywords across multiple expressions using
-   * LIKE substring matching. This approach handles both short and long words effectively.
+   * Builds a predicate that searches for all keywords across multiple expressions using LIKE
+   * substring matching. This approach handles both short and long words effectively.
    *
    * @param cb the CriteriaBuilder used to construct the predicate
    * @param searchText the search string, split into individual words for matching
@@ -37,7 +37,7 @@ public final class SearchPredicates {
   private static Predicate searchWord(
       CriteriaBuilder cb, String word, List<Expression<String>> expressions) {
     String escapedWord = escapeLike(word);
-    
+
     return cb.or(
         expressions.stream()
             .map(expression -> cb.like(cb.lower(expression), "%" + escapedWord + "%", '\\'))
