@@ -1,0 +1,26 @@
+name: Library
+
+# Publication on GitHub Packages (avenirs-workflows/maven-library-workflow):
+#   - pull request: <branch>-SNAPSHOT, then the downstream services are built and tested with it;
+#   - merge on develop: release X.Y.Z computed from the conventional commits, tag, GitHub release.
+on:
+  pull_request:
+    branches: [ develop ]
+  push:
+    branches: [ develop ]
+  workflow_dispatch:
+
+concurrency:
+  group: library-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  library:
+    uses: avenirs-esr/avenirs-workflows/.github/workflows/maven-library-workflow.yaml@feat/maven-library
+    with:
+      downstream: avenirs-portfolio-api avenirs-portfolio-back-office avenirs-portfolio-interoperability avenirs-portfolio-security avenirs-portfolio-statistics
+    secrets:
+      dispatch_token: ${{ secrets.DISPATCH_TOKEN }}
+    permissions:
+      contents: write
+      packages: write
