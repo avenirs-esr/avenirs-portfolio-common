@@ -6,7 +6,7 @@
 
     <groupId>fr.avenirsesr.portfolio</groupId>
     <artifactId>avenirs-portfolio-common</artifactId>
-    <version>1.0.0</version>
+    <version>0.0.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 
     <name>Avenirs Portfolio Common</name>
@@ -24,6 +24,19 @@
         <tag/>
         <url/>
     </scm>
+
+    <!-- Published on GitHub Packages by .github/workflows/library.yaml: <branch>-SNAPSHOT on a pull
+         request, X.Y.Z released automatically on develop (the version below is replaced). -->
+    <distributionManagement>
+        <repository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/avenirs-esr/avenirs-portfolio-common</url>
+        </repository>
+        <snapshotRepository>
+            <id>github</id>
+            <url>https://maven.pkg.github.com/avenirs-esr/avenirs-portfolio-common</url>
+        </snapshotRepository>
+    </distributionManagement>
 
     <parent>
         <groupId>org.springframework.boot</groupId>
