@@ -124,6 +124,7 @@ public enum EErrorCode {
   SUB_ACTIVITY_NOT_PUBLISHABLE("The sub-activity cannot be published"),
   NOT_NULL("The field {0} cannot be null"),
   TOO_LONG("The field {0} exceeds the maximum allowed length"),
+  OUT_OF_RANGE("The field {0} is out of the allowed range"),
   ENRICHED_TEXT_TOO_LONG(
       "The field {0}, with its enriched content, exceeds the maximum allowed length"),
   NOT_URL("The field {0} is not a valid URL"),
