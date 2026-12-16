@@ -24,45 +24,66 @@ src/main/java/fr/avenirsesr/portfolio/common/
 
 ## Usage
 
-For now, integrate this module as a Git submodule in your project. Once the code is stable, it will be available as a
-Maven dependency.
+The library is published on [GitHub Packages](https://github.com/avenirs-esr/avenirs-portfolio-common/packages)
+and released automatically on each merge into `develop`: the version (`X.Y.Z`) is computed from the
+conventional commits since the last release (`fix` → patch, `feat` → minor, `!` or `BREAKING CHANGE` →
+major), then tagged, published and announced in a GitHub release.
 
-### Current approach (Git submodule)
+### In a service
 
-```bash
-git submodule add https://github.com/your-org/avenirs-portfolio-common.git libs/avenirs-portfolio-common
-```
-
-Then add the module to your main project's `pom.xml`:
+Declare the repository and the dependency in the `pom.xml`. The services use the latest release:
 
 ```xml
+<properties>
+    <avenirs-common.version>[1.0,)</avenirs-common.version>
+</properties>
 
-<modules>
-    <module>libs/avenirs-portfolio-common</module>
-</modules>
-```
-
-And add it as a dependency:
-
-```xml
+<repositories>
+    <repository>
+        <id>github</id>
+        <url>https://maven.pkg.github.com/avenirs-esr/avenirs-portfolio-common</url>
+        <snapshots>
+            <enabled>true</enabled>
+        </snapshots>
+    </repository>
+</repositories>
 
 <dependency>
     <groupId>fr.avenirsesr.portfolio</groupId>
     <artifactId>avenirs-portfolio-common</artifactId>
-    <version>${project.version}</version>
+    <version>${avenirs-common.version}</version>
 </dependency>
 ```
 
-### Future approach (Maven dependency)
+GitHub Packages requires a token even to read. Once per machine, create a GitHub token (classic) with
+the `read:packages` scope only, and declare it in `~/.m2/settings.xml` under the server id `github`:
 
 ```xml
-
-<dependency>
-    <groupId>fr.avenirsesr.portfolio</groupId>
-    <artifactId>avenirs-portfolio-common</artifactId>
-    <version>1.0.0</version>
-</dependency>
+<settings>
+  <servers>
+    <server>
+      <id>github</id>
+      <username>YOUR_GITHUB_LOGIN</username>
+      <password>YOUR_TOKEN</password>
+    </server>
+  </servers>
+</settings>
 ```
+
+The Dockerfile of a service reads the same file as a BuildKit secret:
+`docker build --secret id=maven_settings,src=$HOME/.m2/settings.xml .`
+
+### Work on common and a service together
+
+- **Pull request on common:** its CI publishes `<branch>-SNAPSHOT` (e.g. `feat-3300-export-pdf-SNAPSHOT`),
+  then builds and tests every downstream service against it (on its branch of the same name if it
+  exists, `develop` otherwise). A failure blocks the merge.
+- **Build a service against that branch:** `./mvnw verify -Davenirs-common.version=<branch>-SNAPSHOT`.
+- **Local changes, not pushed:** `mvn install` in common (version `0.0.0-SNAPSHOT`), then in the service
+  `mvn verify -Davenirs-common.version=0.0.0-SNAPSHOT`.
+
+Once common is released, the services pick the new version at their next build: nothing to change in
+their `pom.xml`.
 
 ## Statistic events
 
