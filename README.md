@@ -102,13 +102,7 @@ statisticEventPublisher.publish(
 
 - The eppn is only used to compute the pseudonymized `actorId` (HMAC-SHA256 of the eppn trimmed
   and in lower case) and is never sent.
-- The event is stored in the `statistic_event_outbox` table in the transaction of the caller, sent
-  asynchronously once the transaction is committed, and deleted once recorded. The events left in
-  the outbox (statistics service unavailable, full queue, restart) are sent again by a scheduled
-  relay, with a backoff, until `max-attempts`.
-- The emitting service creates the `statistic_event_outbox` table and, when its main package does
-  not cover `fr.avenirsesr.portfolio.common.statistic`, adds it to its `@EntityScan` and
-  `@EnableJpaRepositories`.
+- The event is sent once the transaction is committed, asynchronously; a failure is only logged.
 - Disabled by default. To enable it:
 
 ```properties
@@ -122,8 +116,4 @@ avenirs.statistics.timeout=2s
 avenirs.statistics.executor.core-size=2
 avenirs.statistics.executor.max-size=4
 avenirs.statistics.executor.queue-capacity=500
-avenirs.statistics.outbox.relay-interval=30s
-avenirs.statistics.outbox.retry-delay=1m
-avenirs.statistics.outbox.max-attempts=20
-avenirs.statistics.outbox.batch-size=100
 ```

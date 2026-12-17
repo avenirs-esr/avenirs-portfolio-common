@@ -4,34 +4,24 @@ import fr.avenirsesr.portfolio.common.statistic.application.adapter.request.Stat
 import fr.avenirsesr.portfolio.common.statistic.domain.model.StatisticEventPayload;
 import fr.avenirsesr.portfolio.common.statistic.domain.port.output.StatisticEventPublisher;
 import fr.avenirsesr.portfolio.common.statistic.domain.service.StatisticActorIdGenerator;
-import fr.avenirsesr.portfolio.common.statistic.infrastructure.adapter.mapper.StatisticEventOutboxMapper;
 import fr.avenirsesr.portfolio.common.statistic.infrastructure.adapter.model.StatisticEventPublishedEvent;
-import fr.avenirsesr.portfolio.common.statistic.infrastructure.adapter.repository.StatisticEventOutboxJpaRepository;
-import java.time.Duration;
-import java.time.Instant;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.context.ApplicationEventPublisher;
 
 /**
- * Stores the event in the outbox in the transaction of the caller, so that it is kept only if the
- * business action is committed, then hands it over to {@link StatisticEventOutboxRelay}.
+ * Computes the pseudonymized actor id in the calling thread, then hands the event over to {@link
+ * StatisticEventHttpSender}, which sends it once the transaction is committed.
  */
 @Slf4j
 public class SpringStatisticEventPublisher implements StatisticEventPublisher {
   private final ApplicationEventPublisher applicationEventPublisher;
   private final StatisticActorIdGenerator actorIdGenerator;
-  private final StatisticEventOutboxJpaRepository outboxRepository;
-  private final Duration retryDelay;
 
   public SpringStatisticEventPublisher(
       ApplicationEventPublisher applicationEventPublisher,
-      StatisticActorIdGenerator actorIdGenerator,
-      StatisticEventOutboxJpaRepository outboxRepository,
-      Duration retryDelay) {
+      StatisticActorIdGenerator actorIdGenerator) {
     this.applicationEventPublisher = applicationEventPublisher;
     this.actorIdGenerator = actorIdGenerator;
-    this.outboxRepository = outboxRepository;
-    this.retryDelay = retryDelay;
   }
 
   @Override
@@ -41,12 +31,9 @@ public class SpringStatisticEventPublisher implements StatisticEventPublisher {
       return;
     }
     try {
-      StatisticEventPublishedEvent event =
+      applicationEventPublisher.publishEvent(
           new StatisticEventPublishedEvent(
-              eppn, StatisticEventCreationRequest.of(actorIdGenerator.generate(eppn), payload));
-      outboxRepository.save(
-          StatisticEventOutboxMapper.INSTANCE.toEntity(event, Instant.now().plus(retryDelay)));
-      applicationEventPublisher.publishEvent(event);
+              eppn, StatisticEventCreationRequest.of(actorIdGenerator.generate(eppn), payload)));
     } catch (RuntimeException e) {
       log.warn("Statistic event [{}] not published: {}", payload.eventType(), e.getMessage());
     }
