@@ -18,8 +18,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.concurrent.Executor;
-import java.util.concurrent.RejectedExecutionException;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Nested;
 import org.junit.jupiter.api.Test;
@@ -44,7 +42,6 @@ class StatisticEventHttpSenderTest {
   private static final String EPPN = "jane.doe@univ.fr";
   private static final UUID INSTITUTION_ID = UUID.randomUUID();
   private static final UUID PROGRAM_ID = UUID.randomUUID();
-  private static final Executor SAME_THREAD = Runnable::run;
 
   private final List<ClientRequest> sentRequests = new ArrayList<>();
 
@@ -64,7 +61,7 @@ class StatisticEventHttpSenderTest {
     return Mono.just(ClientResponse.create(status).build());
   }
 
-  private StatisticEventHttpSender sender(Mono<ClientResponse> response, Executor executor) {
+  private StatisticEventHttpSender sender(Mono<ClientResponse> response) {
     return new StatisticEventHttpSender(
         WebClient.builder()
             .exchangeFunction(
@@ -79,13 +76,12 @@ class StatisticEventHttpSenderTest {
                 : StatisticScope.empty(),
         ENDPOINT,
         API_KEY,
-        Duration.ofSeconds(1),
-        executor);
+        Duration.ofSeconds(1));
   }
 
-  private static void receive(
+  private static boolean send(
       StatisticEventHttpSender sender, StatisticEventCreationRequest request) {
-    sender.onStatisticEventPublished(new StatisticEventPublishedEvent(EPPN, request));
+    return sender.send(new StatisticEventPublishedEvent(EPPN, request));
   }
 
   private static String bodyOf(ClientRequest clientRequest) {
@@ -121,14 +117,15 @@ class StatisticEventHttpSenderTest {
     @Test
     void thenItShouldPostTheEventWithTheApiKey() {
       BddLogger.given("A statistics service answering 201");
-      var sender = sender(answering(HttpStatus.CREATED), SAME_THREAD);
+      var sender = sender(answering(HttpStatus.CREATED));
       var request = request();
 
-      BddLogger.when("A published event is received");
-      receive(sender, request);
+      BddLogger.when("The event is sent");
+      boolean recorded = send(sender, request);
 
       BddLogger.then(
           "The event is posted to the endpoint with the api key, the actor id and its scope");
+      assertThat(recorded).isTrue();
       assertThat(sentRequests).hasSize(1);
       var sent = sentRequests.getFirst();
       assertThat(sent.method()).isEqualTo(HttpMethod.POST);
@@ -157,33 +154,16 @@ class StatisticEventHttpSenderTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("failures")
-    void thenTheFailureShouldOnlyBeLogged(String failure, Mono<ClientResponse> response) {
+    void thenTheFailureShouldBeReportedWithoutException(
+        String failure, Mono<ClientResponse> response) {
       BddLogger.given("A statistics service failing with " + failure);
-      var sender = sender(response, SAME_THREAD);
+      var sender = sender(response);
 
-      BddLogger.when("A published event is received");
-      BddLogger.then("The event is sent and no exception is thrown");
-      assertThatCode(() -> receive(sender, request())).doesNotThrowAnyException();
+      BddLogger.when("The event is sent");
+      BddLogger.then("The event is posted, reported as not sent and no exception is thrown");
+      assertThatCode(() -> assertThat(send(sender, request())).isFalse())
+          .doesNotThrowAnyException();
       assertThat(sentRequests).hasSize(1);
-    }
-  }
-
-  @Nested
-  class WhenTheSendingQueueIsFull {
-
-    @Test
-    void thenTheEventShouldBeDroppedWithoutException() {
-      BddLogger.given("An executor rejecting every task");
-      Executor rejecting =
-          task -> {
-            throw new RejectedExecutionException("full");
-          };
-      var sender = sender(answering(HttpStatus.CREATED), rejecting);
-
-      BddLogger.when("A published event is received");
-      BddLogger.then("No exception is thrown and nothing is sent");
-      assertThatCode(() -> receive(sender, request())).doesNotThrowAnyException();
-      assertThat(sentRequests).isEmpty();
     }
   }
 }
