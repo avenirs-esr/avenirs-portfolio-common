@@ -8,6 +8,16 @@ and [Conventional Commits](https://www.conventionalcommits.org/) standard.
 
 ## [Unreleased]
 
+- **Demo dataset**
+    - New `dataset` package: a service ships its demo data as one CSV file per table
+      (`src/main/resources/dataset`), loaded at startup into an empty database, in one transaction.
+      `DatasetService.reset()` empties the database and loads it again.
+    - `ReferenceData`: data needed in every environment, added at each startup when missing.
+    - `DatasetMaintenance`: checks that the files follow the Liquibase changelogs, plays the new
+      changelogs on them, or exports a local database. Used by a test of each service.
+    - `seeder.source` is optional (`CSV` by default), and so is `datafaker` in the services. The `seeder` package is unchanged and will be
+      removed once every service has moved to its dataset.
+
 - **Statistic events**
     - `EStatisticEventType` lists the collected usage events; the `statistic-event:record`,
       `statistic-event:read` and `statistic-source:read` permissions are granted to

@@ -9,12 +9,13 @@ This module provides shared components organized by feature:
 ```
 src/main/java/fr/avenirsesr/portfolio/common/
 ├── configuration   Configuration for trace, etc. 
+├── dataset         Demo data loaded into an empty database, and data needed everywhere.
 ├── data            Data structures, DTOs, and mappers.
 ├── error           Exception handling and error management.
 ├── language        Internationalization and language support.
 ├── openapi         OpenAPI documentation configuration.
 ├── security        Spring security config and models.
-├── seeder          Seeding feature, based on Faker or csv.
+├── seeder          Former seeding feature, about to be removed: use dataset.
 ├── statistic       Usage events published to the statistics service.
 ├── temporal        Date, time, period, etc.
 ├── testutils       Utils classes for tests.
@@ -84,6 +85,48 @@ The Dockerfile of a service reads the same file as a BuildKit secret:
 
 Once common is released, the services pick the new version at their next build: nothing to change in
 their `pom.xml`.
+
+## Demo dataset
+
+A service ships its demo data as a dump of its database, one CSV file per table:
+
+```
+src/main/resources/dataset/
+├── dataset.properties   reference-date, and exclude-tables (tables left out of the dump)
+├── changelogs.txt       Liquibase changelogs the files are up to date with
+├── before-export.sql    optional: run before an export, then rolled back
+└── tables/<table>.csv
+```
+
+At startup, once Liquibase is done, the files are loaded if `seeder.enabled` is `true` and none of
+these tables holds a row. Everything happens in one transaction, in the order of the foreign keys.
+
+- **Dates**: the timestamps move by the number of days elapsed since `reference-date`, so that the
+  data stays recent. Plain dates (`DATE`) do not move.
+- **Secrets**: a value which is exactly `${some.property}` is replaced by the property.
+- **Reset**: `DatasetService.reset()` empties the tables and loads the dataset again, all or nothing.
+
+### Changing the data
+
+Each service has a `scripts/dataset.sh` (Docker required) and a `DatasetIT`:
+
+| Need | What to do |
+|---|---|
+| Fix a value, add a few rows | Edit the CSV files, then `./scripts/dataset.sh check` |
+| Add a changelog | `./scripts/dataset.sh refresh`: the data is loaded in the former schema, the new changelogs are played on it, and the files are written again |
+| Add a whole scenario | Create it with the application on the local srv-dev, then `./scripts/dataset.sh export` |
+
+The CI fails when the files do not follow the changelogs. The files are sorted, so that the diff of a
+pull request only shows what changed.
+
+**Never export the database of a server**: the dataset holds fictional data only, no secret and no
+personal data.
+
+### Data needed in every environment
+
+Roles, default configurations, catalogs… do not belong to the dataset: a component implements
+`ReferenceData`. Its `initialize()` runs at each startup, demo data or not, and after a reset; it
+must only add what is missing. `@Order` sets the order between components.
 
 ## Statistic events
 

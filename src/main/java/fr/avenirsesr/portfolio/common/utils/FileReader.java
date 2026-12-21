@@ -18,7 +18,8 @@ import org.springframework.stereotype.Component;
 public class FileReader {
   private final ObjectMapper objectMapper;
 
-  static <T> List<T> readCSV(String fileName, String separator, Function<String[], T> mapper) {
+  public static <T> List<T> readCSV(
+      String fileName, String separator, Function<String[], T> mapper) {
     try (var inputStream = FileReader.class.getResourceAsStream(fileName);
         var reader =
             new BufferedReader(new InputStreamReader(inputStream, StandardCharsets.UTF_8))) {
