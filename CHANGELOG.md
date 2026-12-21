@@ -15,8 +15,10 @@ and [Conventional Commits](https://www.conventionalcommits.org/) standard.
     - `ReferenceData`: data needed in every environment, added at each startup when missing.
     - `DatasetMaintenance`: checks that the files follow the Liquibase changelogs, plays the new
       changelogs on them, or exports a local database. Used by a test of each service.
-    - `seeder.source` is optional (`CSV` by default), and so is `datafaker` in the services. The `seeder` package is unchanged and will be
-      removed once every service has moved to its dataset.
+    - **Breaking:** the former seeding code is removed: `DataGeneratorProvider`, `SharedDataGenerator`,
+      `CsvReader`, `SharedDataGeneratorConfig`, `FileStorageServiceMock`, the `FileReader` of the
+      `seeder` package (use the one of `utils`), and the `datafaker` dependency. `SeedingState` and
+      `GET /health/seeding` stay.
 
 - **Statistic events**
     - `EStatisticEventType` lists the collected usage events; the `statistic-event:record`,
