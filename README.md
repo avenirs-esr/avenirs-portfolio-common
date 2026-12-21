@@ -15,7 +15,7 @@ src/main/java/fr/avenirsesr/portfolio/common/
 ├── language        Internationalization and language support.
 ├── openapi         OpenAPI documentation configuration.
 ├── security        Spring security config and models.
-├── seeder          Former seeding feature, about to be removed: use dataset.
+├── seeder          Health of the start-up data (GET /health/seeding).
 ├── statistic       Usage events published to the statistics service.
 ├── temporal        Date, time, period, etc.
 ├── testutils       Utils classes for tests.

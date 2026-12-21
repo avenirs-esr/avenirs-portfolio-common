@@ -23,9 +23,6 @@ public class FileStorageConstants {
 
   public static String PHOTO_ENDPOINT_PREFIX;
 
-  public static UUID PLACEHOLDER_FILE_UUID =
-      UUID.fromString("00000000-0000-0000-0000-000000000000");
-
   /**
    * Builds the URL serving the content of the given file, handled by {@code StorageController}.
    *
