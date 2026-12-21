@@ -4,12 +4,14 @@ import fr.avenirsesr.portfolio.common.seeder.domain.port.output.SharedDataGenera
 import fr.avenirsesr.portfolio.common.seeder.infrastructure.adapter.data.ESeederSource;
 import fr.avenirsesr.portfolio.common.seeder.infrastructure.adapter.data.SharedFakerDataGenerator;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration
+@ConditionalOnClass(name = "net.datafaker.Faker")
 public class SharedDataGeneratorConfig {
-  @Value("${seeder.source}")
+  @Value("${seeder.source:CSV}")
   private ESeederSource seederSource;
 
   @Bean
