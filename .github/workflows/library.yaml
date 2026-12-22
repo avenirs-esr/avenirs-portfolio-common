@@ -18,7 +18,7 @@ jobs:
   library:
     uses: avenirs-esr/avenirs-workflows/.github/workflows/maven-library-workflow.yaml@main
     with:
-      downstream: avenirs-portfolio-api avenirs-portfolio-back-office avenirs-portfolio-interoperability avenirs-portfolio-security avenirs-portfolio-statistics
+      downstream: avenirs-portfolio-api avenirs-portfolio-back-office avenirs-portfolio-interoperability avenirs-portfolio-platform avenirs-portfolio-security avenirs-portfolio-statistics
     secrets:
       dispatch_token: ${{ secrets.DISPATCH_TOKEN }}
     permissions:
